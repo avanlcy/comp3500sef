@@ -9,7 +9,7 @@ curl -fsSL https://get.docker.com -o get-docker.sh
 ```
 
 ```bash
-git clone https://github.com/avanavan/comp3500sef
+git clone https://github.com/avanlcy/comp3500sef
 ```
 
 A local mongoDB docker container is required:
