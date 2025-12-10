@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register Deliveryman - Fillet-Bread</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-header">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 2L2 7v10c0 5.5 3.8 10 10 10s10-4.5 10-10V7l-10-5z"/>
+      </svg>
+      <h1>Fillet-Bread</h1>
+    </div>
+    
+    <div class="auth-card">
+      <h2>Register Deliveryman</h2>
+      
+      <% if (error) { %>
+        <div class="error-message"><%= error %></div>
+      <% } %>
+      
+      <form method="POST" action="/auth/register-deliveryman">
+        <div class="form-group">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="account">Account</label>
+          <input type="text" id="account" name="account" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="repassword">Re-enter Password</label>
+          <input type="password" id="repassword" name="repassword" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="phoneNumber">Phone Number</label>
+          <input type="tel" id="phoneNumber" name="phoneNumber" required>
+        </div>
+        
+        <button type="submit" class="btn btn-primary btn-full">Sign in</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

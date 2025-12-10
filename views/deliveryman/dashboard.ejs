@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deliveryman Dashboard - Fillet-Bread</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="logo">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 2L2 7v10c0 5.5 3.8 10 10 10s10-4.5 10-10V7l-10-5z"/>
+      </svg>
+      Fillet-Bread
+    </a>
+    <div class="nav-links">
+      <a href="/deliveryman/dashboard">🚚 Dashboard</a>
+      <div class="user-icon">
+        <%= user.name.charAt(0).toUpperCase() %>
+      </div>
+      <a href="/auth/logout">🚪 Logout</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h1>Deliveryman Dashboard</h1>
+    
+    <div class="dashboard-stats">
+      <div class="stat-card">
+        <h3>Available Deliveries</h3>
+        <div class="stat-value"><%= availableOrders.length %></div>
+      </div>
+      <div class="stat-card">
+        <h3>My Active Deliveries</h3>
+        <div class="stat-value"><%= myOrders.filter(o => o.status === 'delivering').length %></div>
+      </div>
+      <div class="stat-card">
+        <h3>Completed Today</h3>
+        <div class="stat-value"><%= myOrders.filter(o => o.status === 'delivered' && new Date(o.updatedAt).toDateString() === new Date().toDateString()).length %></div>
+      </div>
+      <div class="stat-card">
+        <h3>Total Deliveries</h3>
+        <div class="stat-value"><%= myOrders.filter(o => o.status === 'delivered').length %></div>
+      </div>
+    </div>
+
+    <h2>Available Delivery Requests</h2>
+    <div class="table-container">
+      <% if (availableOrders.length === 0) { %>
+        <p style="text-align: center; padding: 2rem;">No delivery requests available</p>
+      <% } else { %>
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Restaurant</th>
+              <th>Customer</th>
+              <th>Delivery Address</th>
+              <th>Amount</th>
+              <th>Time</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% availableOrders.forEach(order => { %>
+              <tr>
+                <td>#<%= order._id.toString().slice(-6) %></td>
+                <td>
+                  <strong><%= order.restaurantId.name %></strong><br>
+                  <small><%= order.restaurantId.address %></small>
+                </td>
+                <td>
+                  <%= order.customerId.name %><br>
+                  <small><%= order.customerId.phoneNumber %></small>
+                </td>
+                <td><%= order.deliveryAddress %></td>
+                <td>HK$ <%= order.totalAmount.toFixed(1) %></td>
+                <td><%= new Date(order.createdAt).toLocaleString() %></td>
+                <td>
+                  <form method="POST" action="/deliveryman/order/<%= order._id %>/accept">
+                    <button type="submit" class="btn btn-primary">Accept</button>
+                  </form>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+
+    <h2 style="margin-top: 3rem;">My Deliveries</h2>
+    <div class="table-container">
+      <% if (myOrders.length === 0) { %>
+        <p style="text-align: center; padding: 2rem;">You haven't accepted any deliveries yet</p>
+      <% } else { %>
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Restaurant</th>
+              <th>Customer</th>
+              <th>Delivery Address</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% myOrders.forEach(order => { %>
+              <tr>
+                <td>#<%= order._id.toString().slice(-6) %></td>
+                <td>
+                  <strong><%= order.restaurantId.name %></strong><br>
+                  <small><%= order.restaurantId.address %></small>
+                </td>
+                <td>
+                  <%= order.customerId.name %><br>
+                  <small><%= order.customerId.phoneNumber %></small>
+                </td>
+                <td><%= order.deliveryAddress %></td>
+                <td>HK$ <%= order.totalAmount.toFixed(1) %></td>
+                <td>
+                  <span class="status-badge status-<%= order.status %>">
+                    <%= order.status %>
+                  </span>
+                </td>
+                <td>
+                  <% if (order.status === 'delivering') { %>
+                    <form method="POST" action="/deliveryman/order/<%= order._id %>/delivered">
+                      <button type="submit" class="btn btn-primary">Mark as Delivered</button>
+                    </form>
+                  <% } else if (order.status === 'delivered') { %>
+                    <% if (order.rating && order.rating.deliveryman) { %>
+                      <span>⭐ <%= order.rating.deliveryman %>/5</span>
+                    <% } else { %>
+                      <span>Completed</span>
+                    <% } %>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+  </div>
+
+  <script>
+    setTimeout(function() {
+      location.reload();
+    }, 30000);
+  </script>
+</body>
+</html>

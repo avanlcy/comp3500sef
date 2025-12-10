@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title || 'Fillet-Bread' %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <% if (user) { %>
+  <nav class="navbar">
+    <a href="/" class="logo">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 2L2 7v10c0 5.5 3.8 10 10 10s10-4.5 10-10V7l-10-5z"/>
+      </svg>
+      Fillet-Bread
+    </a>
+    <div class="nav-links">
+      <% if (user.role === 'customer') { %>
+        <a href="/customer/restaurants">🏠 Home</a>
+        <a href="/customer/orders">📦 My Orders</a>
+      <% } else if (user.role === 'restaurant') { %>
+        <a href="/restaurant/dashboard">📊 Dashboard</a>
+        <a href="/restaurant/menu">🍔 Menu</a>
+      <% } else if (user.role === 'deliveryman') { %>
+        <a href="/deliveryman/dashboard">🚚 Dashboard</a>
+      <% } %>
+      <a href="/auth/logout">🚪 Logout</a>
+      <div class="user-icon">
+        <%= user.name.charAt(0).toUpperCase() %>
+      </div>
+    </div>
+  </nav>
+  <% } %>
+  
+  <%- body %>
+</body>
+</html>

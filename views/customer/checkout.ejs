@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout - Fillet-Bread</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/customer/restaurants" class="logo">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 2L2 7v10c0 5.5 3.8 10 10 10s10-4.5 10-10V7l-10-5z"/>
+      </svg>
+      Fillet-Bread
+    </a>
+    <div class="nav-links">
+      <a href="/customer/restaurants">← Continue Shopping</a>
+      <div class="user-icon">
+        <%= user.name.charAt(0).toUpperCase() %>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h1>Checkout</h1>
+    
+    <% if (cart.length === 0) { %>
+      <div class="auth-card">
+        <p style="text-align: center;">Your cart is empty</p>
+        <a href="/customer/restaurants" class="btn btn-primary btn-full">Browse Restaurants</a>
+      </div>
+    <% } else { %>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Restaurant</th>
+              <th>Price</th>
+              <th>Quantity</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% let grandTotal = 0; %>
+            <% cart.forEach(item => { %>
+              <% const itemTotal = item.price * item.quantity; %>
+              <% grandTotal += itemTotal; %>
+              <tr>
+                <td><%= item.name %></td>
+                <td><%= item.restaurantName %></td>
+                <td>HK$ <%= item.price.toFixed(1) %></td>
+                <td><%= item.quantity %></td>
+                <td>HK$ <%= itemTotal.toFixed(1) %></td>
+              </tr>
+            <% }); %>
+            <tr>
+              <td colspan="4" style="text-align: right; font-weight: bold;">Grand Total:</td>
+              <td style="font-weight: bold; font-size: 1.2rem;">HK$ <%= grandTotal.toFixed(1) %></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="auth-card" style="margin-top: 2rem;">
+        <h2>Delivery Information</h2>
+        <form method="POST" action="/customer/order/place">
+          <div class="form-group">
+            <label for="deliveryAddress">Delivery Address</label>
+            <textarea id="deliveryAddress" name="deliveryAddress" rows="3" style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 10px; font-size: 1rem;" required></textarea>
+          </div>
+          
+          <button type="submit" class="btn btn-primary btn-full">Place Order - HK$ <%= grandTotal.toFixed(1) %></button>
+        </form>
+      </div>
+    <% } %>
+  </div>
+</body>
+</html>

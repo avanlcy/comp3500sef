@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= restaurant.name %> - Menu</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/customer/restaurants" class="logo">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 2L2 7v10c0 5.5 3.8 10 10 10s10-4.5 10-10V7l-10-5z"/>
+      </svg>
+      Fillet-Bread
+    </a>
+    <div class="nav-links">
+      <a href="/customer/restaurants">← Back</a>
+      <a href="/customer/orders">📦 Orders</a>
+      <div class="user-icon">
+        <%= user.name.charAt(0).toUpperCase() %>
+      </div>
+      <a href="/customer/checkout" class="cart-icon">
+        🛒
+      </a>
+    </div>
+  </nav>
+
+  <div class="search-container">
+    <div class="search-bar">
+      <span class="filter-icon">☰</span>
+      <input type="text" placeholder="Search menu..." id="searchInput">
+      <span class="search-icon">🔍</span>
+    </div>
+  </div>
+
+  <div class="container">
+    <h1><%= restaurant.name %></h1>
+    <p><%= restaurant.address %></p>
+    
+    <div class="cards-grid">
+      <% menuItems.forEach(item => { %>
+        <div class="card">
+          <img src="<%= item.image %>" alt="<%= item.name %>" class="card-image" onerror="this.src='/images/food-default.jpg'">
+          <div class="card-title"><%= item.name %></div>
+          <% if (item.description) { %>
+            <div class="card-info"><%= item.description %></div>
+          <% } %>
+          <div class="card-price">HK$ <%= item.price.toFixed(1) %></div>
+          
+          <div class="quantity-controls">
+            <button class="quantity-btn" onclick="decreaseQuantity('<%= item._id %>')">−</button>
+            <input type="text" class="quantity-display" id="qty-<%= item._id %>" value="0" readonly>
+            <button class="quantity-btn" onclick="increaseQuantity('<%= item._id %>')">+</button>
+          </div>
+          
+          <button class="btn btn-primary btn-full" onclick="addToCart('<%= item._id %>', '<%= item.name %>', <%= item.price %>)">ADD</button>
+        </div>
+      <% }); %>
+    </div>
+  </div>
+
+  <script>
+    function increaseQuantity(id) {
+      const input = document.getElementById('qty-' + id);
+      input.value = parseInt(input.value) + 1;
+    }
+
+    function decreaseQuantity(id) {
+      const input = document.getElementById('qty-' + id);
+      if (parseInt(input.value) > 0) {
+        input.value = parseInt(input.value) - 1;
+      }
+    }
+
+    function addToCart(menuItemId, name, price) {
+      const quantity = parseInt(document.getElementById('qty-' + menuItemId).value);
+      
+      if (quantity === 0) {
+        alert('Please select quantity');
+        return;
+      }
+
+      fetch('/customer/cart/add', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ menuItemId, quantity })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          alert(`Added ${quantity}x ${name} to cart`);
+          document.getElementById('qty-' + menuItemId).value = 0;
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('Error adding to cart');
+      });
+    }
+
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+      const searchTerm = e.target.value.toLowerCase();
+      const cards = document.querySelectorAll('.card');
+      
+      cards.forEach(card => {
+        const title = card.querySelector('.card-title').textContent.toLowerCase();
+        
+        if (title.includes(searchTerm)) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

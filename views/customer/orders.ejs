@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders - Fillet-Bread</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/customer/restaurants" class="logo">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 2L2 7v10c0 5.5 3.8 10 10 10s10-4.5 10-10V7l-10-5z"/>
+      </svg>
+      Fillet-Bread
+    </a>
+    <div class="nav-links">
+      <a href="/customer/restaurants">🏠 Home</a>
+      <div class="user-icon">
+        <%= user.name.charAt(0).toUpperCase() %>
+      </div>
+      <a href="/auth/logout">🚪 Logout</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h1>My Orders</h1>
+    
+    <% if (orders.length === 0) { %>
+      <div class="auth-card">
+        <p style="text-align: center;">You haven't placed any orders yet</p>
+        <a href="/customer/restaurants" class="btn btn-primary btn-full">Browse Restaurants</a>
+      </div>
+    <% } else { %>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Restaurant</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% orders.forEach(order => { %>
+              <tr>
+                <td>#<%= order._id.toString().slice(-6) %></td>
+                <td><%= order.restaurantId.name %></td>
+                <td><%= order.items.length %> items</td>
+                <td>
+                  HK$ <%= order.totalAmount.toFixed(1) %>
+                  <% if (order.tip > 0) { %>
+                    <br><small style="color: #00bf63;">+ HK$ <%= order.tip.toFixed(1) %> tip</small>
+                  <% } %>
+                </td>
+                <td>
+                  <span class="status-badge status-<%= order.status %>">
+                    <%= order.status %>
+                  </span>
+                </td>
+                <td><%= new Date(order.createdAt).toLocaleDateString() %></td>
+                <td>
+                  <a href="/customer/order/<%= order._id %>/track" class="btn btn-secondary">Track</a>
+                  <% if (order.status === 'delivered' && !order.rating) { %>
+                    <button class="btn btn-primary" onclick="openReviewModal('<%= order._id %>')">Review</button>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Review Modal -->
+  <div id="reviewModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+    <div class="auth-card" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); max-width: 500px;">
+      <h2>Review Order</h2>
+      <form method="POST" id="reviewForm">
+        <div class="form-group">
+          <label>Food Rating</label>
+          <select name="foodRating" style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 10px;">
+            <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+            <option value="4">⭐⭐⭐⭐ Good</option>
+            <option value="3">⭐⭐⭐ Average</option>
+            <option value="2">⭐⭐ Poor</option>
+            <option value="1">⭐ Terrible</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label>Deliveryman Rating</label>
+          <select name="deliverymanRating" style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 10px;">
+            <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+            <option value="4">⭐⭐⭐⭐ Good</option>
+            <option value="3">⭐⭐⭐ Average</option>
+            <option value="2">⭐⭐ Poor</option>
+            <option value="1">⭐ Terrible</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label>Comment</label>
+          <textarea name="comment" rows="3" style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 10px;"></textarea>
+        </div>
+        
+        <button type="submit" class="btn btn-primary btn-full">Submit Review</button>
+        <button type="button" class="btn btn-secondary btn-full" onclick="closeReviewModal()" style="margin-top: 0.5rem;">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function openReviewModal(orderId) {
+      document.getElementById('reviewModal').style.display = 'block';
+      document.getElementById('reviewForm').action = '/customer/order/' + orderId + '/review';
+    }
+
+    function closeReviewModal() {
+      document.getElementById('reviewModal').style.display = 'none';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurants - Fillet-Bread</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="logo">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 2L2 7v10c0 5.5 3.8 10 10 10s10-4.5 10-10V7l-10-5z"/>
+      </svg>
+      Fillet-Bread
+    </a>
+    <div class="nav-links">
+      <a href="/customer/orders">📦 Orders</a>
+      <div class="user-icon">
+        <%= user.name.charAt(0).toUpperCase() %>
+      </div>
+      <a href="/auth/logout" style="text-decoration: none; color: white;">🚪</a>
+      <div class="cart-icon">
+        🛒
+        <% if (locals.cartCount > 0) { %>
+          <span class="cart-count"><%= cartCount %></span>
+        <% } %>
+      </div>
+    </div>
+  </nav>
+
+  <div class="search-container">
+    <div class="search-bar">
+      <span class="filter-icon">☰</span>
+      <input type="text" placeholder="Search restaurants..." id="searchInput">
+      <span class="search-icon">🔍</span>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="cards-grid">
+      <% restaurants.forEach(restaurant => { %>
+        <a href="/customer/restaurant/<%= restaurant._id %>/menu" style="text-decoration: none; color: inherit;">
+          <div class="card">
+            <img src="<%= restaurant.image %>" alt="<%= restaurant.name %>" class="card-image" onerror="this.src='/images/restaurant-default.jpg'">
+            <div class="card-title"><%= restaurant.name %></div>
+            <div class="card-info"><%= restaurant.address %></div>
+            <div class="card-distance"><%= restaurant.distance %></div>
+          </div>
+        </a>
+      <% }); %>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+      const searchTerm = e.target.value.toLowerCase();
+      const cards = document.querySelectorAll('.card');
+      
+      cards.forEach(card => {
+        const title = card.querySelector('.card-title').textContent.toLowerCase();
+        const info = card.querySelector('.card-info').textContent.toLowerCase();
+        
+        if (title.includes(searchTerm) || info.includes(searchTerm)) {
+          card.parentElement.style.display = 'block';
+        } else {
+          card.parentElement.style.display = 'none';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

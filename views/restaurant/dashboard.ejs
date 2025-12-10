@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurant Dashboard - Fillet-Bread</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="logo">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 2L2 7v10c0 5.5 3.8 10 10 10s10-4.5 10-10V7l-10-5z"/>
+      </svg>
+      Fillet-Bread
+    </a>
+    <div class="nav-links">
+      <a href="/restaurant/dashboard">📊 Dashboard</a>
+      <a href="/restaurant/menu">🍔 Menu</a>
+      <div class="user-icon">
+        <%= user.name.charAt(0).toUpperCase() %>
+      </div>
+      <a href="/auth/logout">🚪 Logout</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="dashboard-header">
+      <h1><%= restaurant.name %> - Dashboard</h1>
+    </div>
+    
+    <div class="dashboard-stats">
+      <div class="stat-card">
+        <h3>Total Orders</h3>
+        <div class="stat-value"><%= orders.length %></div>
+      </div>
+      <div class="stat-card">
+        <h3>Pending Orders</h3>
+        <div class="stat-value"><%= orders.filter(o => o.status === 'pending').length %></div>
+      </div>
+      <div class="stat-card">
+        <h3>Active Orders</h3>
+        <div class="stat-value"><%= orders.filter(o => ['accepted', 'preparing', 'ready'].includes(o.status)).length %></div>
+      </div>
+      <div class="stat-card">
+        <h3>Completed Today</h3>
+        <div class="stat-value"><%= orders.filter(o => o.status === 'delivered' && new Date(o.updatedAt).toDateString() === new Date().toDateString()).length %></div>
+      </div>
+    </div>
+
+    <h2>Orders</h2>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Time</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% orders.forEach(order => { %>
+            <tr>
+              <td>#<%= order._id.toString().slice(-6) %></td>
+              <td>
+                <%= order.customerId.name %><br>
+                <small><%= order.deliveryAddress %></small>
+              </td>
+              <td>
+                <% order.items.forEach(item => { %>
+                  <%= item.quantity %>x <%= item.name %><br>
+                <% }); %>
+              </td>
+              <td>HK$ <%= order.totalAmount.toFixed(1) %></td>
+              <td>
+                <span class="status-badge status-<%= order.status %>">
+                  <%= order.status %>
+                </span>
+              </td>
+              <td><%= new Date(order.createdAt).toLocaleString() %></td>
+              <td>
+                <% if (order.status === 'pending') { %>
+                  <form method="POST" action="/restaurant/order/<%= order._id %>/status" style="display: inline;">
+                    <input type="hidden" name="status" value="accepted">
+                    <button type="submit" class="btn btn-primary">Accept</button>
+                  </form>
+                <% } else if (order.status === 'accepted') { %>
+                  <form method="POST" action="/restaurant/order/<%= order._id %>/status" style="display: inline;">
+                    <input type="hidden" name="status" value="preparing">
+                    <button type="submit" class="btn btn-secondary">Start Preparing</button>
+                  </form>
+                <% } else if (order.status === 'preparing') { %>
+                  <form method="POST" action="/restaurant/order/<%= order._id %>/status" style="display: inline;">
+                    <input type="hidden" name="status" value="ready">
+                    <button type="submit" class="btn btn-primary">Mark Ready</button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    setTimeout(function() {
+      location.reload();
+    }, 30000);
+  </script>
+</body>
+</html>

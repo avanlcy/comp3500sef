@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Receipt - Fillet-Bread</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .receipt-container {
+      max-width: 600px;
+      margin: 2rem auto;
+      background: white;
+      border-radius: 15px;
+      padding: 2rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .receipt-header {
+      text-align: center;
+      border-bottom: 2px dashed #ddd;
+      padding-bottom: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .receipt-header h1 {
+      color: #00bf63;
+      margin-bottom: 0.5rem;
+    }
+    
+    .order-details {
+      margin-bottom: 1.5rem;
+    }
+    
+    .order-details p {
+      display: flex;
+      justify-content: space-between;
+      margin: 0.5rem 0;
+      font-size: 0.95rem;
+    }
+    
+    .order-details strong {
+      color: #333;
+    }
+    
+    .items-list {
+      border-top: 1px solid #eee;
+      border-bottom: 1px solid #eee;
+      padding: 1rem 0;
+      margin: 1.5rem 0;
+    }
+    
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 0.8rem 0;
+      font-size: 0.95rem;
+    }
+    
+    .item-name {
+      flex: 1;
+    }
+    
+    .item-qty {
+      color: #666;
+      margin: 0 1rem;
+    }
+    
+    .item-price {
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .totals {
+      margin-top: 1rem;
+    }
+    
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 0.5rem 0;
+      font-size: 1rem;
+    }
+    
+    .total-row.grand-total {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #00bf63;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 2px solid #00bf63;
+    }
+    
+    .tip-section {
+      background: #f8f9fa;
+      padding: 1.5rem;
+      border-radius: 10px;
+      margin: 1.5rem 0;
+    }
+    
+    .tip-section h3 {
+      margin-top: 0;
+      color: #333;
+      font-size: 1.1rem;
+    }
+    
+    .tip-options {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+    
+    .tip-btn {
+      background: white;
+      border: 2px solid #ddd;
+      padding: 0.8rem;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    
+    .tip-btn:hover {
+      border-color: #00bf63;
+      background: #f0fff7;
+    }
+    
+    .tip-btn.active {
+      background: #00bf63;
+      color: white;
+      border-color: #00bf63;
+    }
+    
+    .custom-tip {
+      margin-top: 1rem;
+    }
+    
+    .custom-tip input {
+      width: 100%;
+      padding: 0.8rem;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+    
+    .actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    
+    .success-message {
+      background: #d4edda;
+      color: #155724;
+      padding: 1rem;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      border: 1px solid #c3e6cb;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/customer/restaurants" class="logo">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 2L2 7v10c0 5.5 3.8 10 10 10s10-4.5 10-10V7l-10-5z"/>
+      </svg>
+      Fillet-Bread
+    </a>
+    <div class="nav-links">
+      <a href="/customer/orders">My Orders</a>
+      <div class="user-icon">
+        <%= user.name.charAt(0).toUpperCase() %>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="receipt-container">
+      <div class="success-message">
+        <strong>✓ Order Placed Successfully!</strong>
+      </div>
+      
+      <div class="receipt-header">
+        <h1>Order Receipt</h1>
+        <p style="color: #666; margin: 0.5rem 0;">Order #<%= order._id.toString().slice(-8).toUpperCase() %></p>
+      </div>
+      
+      <div class="order-details">
+        <p><strong>Restaurant:</strong> <span><%= order.restaurantId.name %></span></p>
+        <p><strong>Date:</strong> <span><%= new Date(order.createdAt).toLocaleString() %></span></p>
+        <p><strong>Delivery Address:</strong> <span><%= order.deliveryAddress %></span></p>
+        <p><strong>Status:</strong> <span style="color: #00bf63; text-transform: capitalize;"><%= order.status %></span></p>
+      </div>
+      
+      <div class="items-list">
+        <h3 style="margin-top: 0;">Order Items</h3>
+        <% order.items.forEach(item => { %>
+          <div class="item-row">
+            <span class="item-name"><%= item.name %></span>
+            <span class="item-qty">x<%= item.quantity %></span>
+            <span class="item-price">HK$ <%= (item.price * item.quantity).toFixed(1) %></span>
+          </div>
+        <% }); %>
+      </div>
+      
+      <div class="totals">
+        <div class="total-row">
+          <span>Subtotal:</span>
+          <span>HK$ <%= order.totalAmount.toFixed(1) %></span>
+        </div>
+        <div class="total-row">
+          <span>Delivery Fee:</span>
+          <span>HK$ 0.0</span>
+        </div>
+        <% if (order.tip > 0) { %>
+          <div class="total-row" style="color: #00bf63;">
+            <span>Tip:</span>
+            <span>HK$ <%= order.tip.toFixed(1) %></span>
+          </div>
+        <% } %>
+        <div class="total-row grand-total">
+          <span>Total:</span>
+          <span>HK$ <%= (order.totalAmount + (order.tip || 0)).toFixed(1) %></span>
+        </div>
+      </div>
+      
+      <% if (!order.tip || order.tip === 0) { %>
+        <div class="tip-section">
+          <h3>Add a Tip for the Delivery Person</h3>
+          <p style="color: #666; margin: 0.5rem 0;">Show your appreciation for great service</p>
+          
+          <form method="POST" action="/customer/order/<%= order._id %>/tip" id="tipForm">
+            <div class="tip-options">
+              <button type="button" class="tip-btn" data-tip="<%= (order.totalAmount * 0.10).toFixed(1) %>">
+                10%<br>HK$ <%= (order.totalAmount * 0.10).toFixed(1) %>
+              </button>
+              <button type="button" class="tip-btn" data-tip="<%= (order.totalAmount * 0.15).toFixed(1) %>">
+                15%<br>HK$ <%= (order.totalAmount * 0.15).toFixed(1) %>
+              </button>
+              <button type="button" class="tip-btn" data-tip="<%= (order.totalAmount * 0.20).toFixed(1) %>">
+                20%<br>HK$ <%= (order.totalAmount * 0.20).toFixed(1) %>
+              </button>
+              <button type="button" class="tip-btn" data-tip="0">
+                No Tip
+              </button>
+            </div>
+            
+            <div class="custom-tip">
+              <input type="number" name="tip" id="tipInput" placeholder="Enter custom tip amount" step="0.1" min="0" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-full" style="margin-top: 1rem;">Confirm Tip</button>
+          </form>
+        </div>
+      <% } %>
+      
+      <div class="actions">
+        <a href="/customer/order/<%= order._id %>/track" class="btn btn-primary" style="flex: 1;">Track Order</a>
+        <a href="/customer/orders" class="btn btn-secondary" style="flex: 1;">View All Orders</a>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    document.querySelectorAll('.tip-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('active'));
+        
+        this.classList.add('active');
+        
+        const tipAmount = this.getAttribute('data-tip');
+        document.getElementById('tipInput').value = tipAmount;
+      });
+    });
+    
+    document.getElementById('tipInput').addEventListener('input', function() {
+      document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('active'));
+    });
+  </script>
+</body>
+</html>
